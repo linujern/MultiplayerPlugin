@@ -11,8 +11,7 @@ UInteractableComponent* UInteractionOverlapTracer::FindBestInteractable_Implemen
 {
     if(!IsValid(Owner) || !IsValid(Interactor))
         return nullptr;
-
-
+    
     const UWorld* WorldRef = Owner->GetWorld();
     
     if(!WorldRef)
@@ -61,6 +60,18 @@ UInteractableComponent* UInteractionOverlapTracer::FindBestInteractable_Implemen
 
         // Filter by cone angle
         if(Dot < MinDot) continue;
+
+        // Filter out candidates behind walls etc.
+        if(bRequireLineOfSight)
+        {
+            FHitResult Hit;
+            FVector TargetLocation = Interactable->GetOwner()->GetActorLocation();
+            bool bHit = WorldRef->LineTraceSingleByChannel(Hit, Origin, TargetLocation, TraceChannel, QueryParams);
+            
+            // If we hit something which is not the target interactable, skip this candidate
+            if(bHit && Hit.GetActor() != OverlapActor)
+                continue;
+        }
 
         // Among candidates within the cone, prefer the most forward-aligned one
         if(Dot > BestDot)

@@ -38,18 +38,28 @@ class EXTENSIBLEINTERACTIONSYSTEM_API UInteractionOverlapTracer : public UIntera
 	GENERATED_BODY()
 
 public:
+	// The rotation source for the trace. Note that this only affects the trace direction, not the origin - the origin source is determined separately by LocationSource.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
 	ETracerDirectionSource RotationSource = ETracerDirectionSource::ActorForward;
 
+	// The location source for the trace. Note that this only affects the trace origin, not the direction - the direction source is determined separately by RotationSource.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
 	ETracerOriginSource LocationSource = ETracerOriginSource::ActorLocation;
-	
+
+	// If true, traced targets that are not in direct line of sight (e.g. behind a wall) are filtered out. Enabling this may have performance implications depending on the number of candidates returned by the overlap.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
+	bool bRequireLineOfSight = true;
+
+	// The distance at which candidates are considered by the tracer. This is the radius of the sphere overlap, so candidates within this distance of the trace origin may be returned (subject to angle and line of sight checks).
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
 	float OverlapRadius = 300.f;
 
+	// The maximum angle from the trace forward within which candidates are considered. For example, a value of 45 means candidates must be within a 90 degree cone in front of the trace origin to be considered.
+	// This forms the cone-like shape from within which interactables are found.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
 	float MaxAngleDegrees = 45.f;
 
+	// The channel through which this tracer considers collision. Use a pre-made CollisionChannel, or create bespoke versions that suit your needs.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction|Tracer")
 	TEnumAsByte<ECollisionChannel> TraceChannel = ECC_Visibility;
 
