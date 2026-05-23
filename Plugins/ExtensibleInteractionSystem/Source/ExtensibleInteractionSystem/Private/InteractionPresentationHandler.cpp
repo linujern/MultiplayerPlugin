@@ -1,21 +1,21 @@
-#include "InteractionVisualHandler.h"
+#include "InteractionPresentationHandler.h"
 
-void UInteractionVisualHandler::HandleFocusGained_Implementation
+void UInteractionPresentationHandler::HandleFocusGained_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, bool bCanInteract, const FInteractionDeniedContext& Context) {}
-void UInteractionVisualHandler::HandleFocusLost_Implementation
+void UInteractionPresentationHandler::HandleFocusLost_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor) {}
 
-void UInteractionVisualHandler::HandleInteractionStart_Implementation
+void UInteractionPresentationHandler::HandleInteractionStart_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, float ProgressPercent) {}
-void UInteractionVisualHandler::HandleInteractionFinished_Implementation
+void UInteractionPresentationHandler::HandleInteractionFinished_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, float ProgressPercent) {}
-void UInteractionVisualHandler::HandleInteractionCancelled_Implementation
+void UInteractionPresentationHandler::HandleInteractionCancelled_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, float ProgressPercent) {}
-void UInteractionVisualHandler::HandleProgressUpdate_Implementation
+void UInteractionPresentationHandler::HandleProgressUpdate_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, float ProgressPercent) {}
 
-void UInteractionVisualHandler::HandleInteractionStateChanged_Implementation
+void UInteractionPresentationHandler::HandleInteractionStateChanged_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, bool bCanBeFocused, bool bCanInteract, const FInteractionDeniedContext& Context) {}
 
-void UInteractionVisualHandler::HandleInteractionDenied_Implementation
+void UInteractionPresentationHandler::HandleInteractionDenied_Implementation
 (UInteractableComponent* Interactable, UInteractorComponent* Interactor, const FInteractionDeniedContext& Context) {}

@@ -5,7 +5,7 @@
 #include "InteractionRuleset.h"
 #include "InteractionRegulationHandler.h"
 #include "InteractionSettings.h"
-#include "InteractionVisualHandler.h"
+#include "InteractionPresentationHandler.h"
 #include "LogInteractionSystem.h"
 #include "Net/UnrealNetwork.h"
 
@@ -24,7 +24,7 @@ void UInteractableComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Dedicated servers don't need to set up handlers, which are purely for visuals and client-side effects.
+	// Dedicated servers don't need to set up handlers, which are purely for presentations and client-side effects.
 	// They also won't run any focus events, so we can skip all of this.
 	if(GetNetMode() == NM_DedicatedServer)
 		return;
@@ -34,15 +34,15 @@ void UInteractableComponent::BeginPlay()
 	
 	const UInteractionSettings* Settings = GetDefault<UInteractionSettings>();
 
-	// Default LocalVisualHandler
-	if (LocalVisualHandlers.IsEmpty() && Settings)
-		if (auto Default = Settings->GetDefaultLocalVisualHandlerClass())
-			LocalVisualHandlers.Add(NewObject<UInteractionVisualHandler>(this, Default));
+	// Default LocalPresentationHandler
+	if (LocalPresentationHandlers.IsEmpty() && Settings)
+		if (auto Default = Settings->GetDefaultLocalPresentationHandlerClass())
+			LocalPresentationHandlers.Add(NewObject<UInteractionPresentationHandler>(this, Default));
 
-	// Default GlobalVisualHandler
-	if (GlobalVisualHandlers.IsEmpty() && Settings)
-		if (auto Default = Settings->GetDefaultGlobalVisualHandlerClass())
-			GlobalVisualHandlers.Add(NewObject<UInteractionVisualHandler>(this, Default));
+	// Default GlobalPresentationHandler
+	if (GlobalPresentationHandlers.IsEmpty() && Settings)
+		if (auto Default = Settings->GetDefaultGlobalPresentationHandlerClass())
+			GlobalPresentationHandlers.Add(NewObject<UInteractionPresentationHandler>(this, Default));
 	
 	// DefaultRegulationHandler
 	if (!RegulationHandler && Settings)
@@ -78,18 +78,18 @@ void UInteractableComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 	if(bNewCanFocus != bCachedCanFocus)
 	{
 		bCachedCanFocus = bNewCanFocus;
-		for (auto& LocalVisualHandler : LocalVisualHandlers)
-			if(LocalVisualHandler)
-				LocalVisualHandler->HandleInteractionStateChanged(this, CachedLocalFocusInteractor, bNewCanFocus, bNewCanInteract, FocusContext);
+		for (auto& LocalPresentationHandler : LocalPresentationHandlers)
+			if(LocalPresentationHandler)
+				LocalPresentationHandler->HandleInteractionStateChanged(this, CachedLocalFocusInteractor, bNewCanFocus, bNewCanInteract, FocusContext);
 	}
 	
 	if (bNewCanInteract != bCachedCanInteract)
 	{
 		bCachedCanInteract = bNewCanInteract;
 
-		for (auto& LocalVisualHandler : LocalVisualHandlers)
-			if(LocalVisualHandler)
-				LocalVisualHandler->HandleInteractionStateChanged(this, CachedLocalFocusInteractor, bNewCanFocus, bNewCanInteract, InteractContext);
+		for (auto& LocalPresentationHandler : LocalPresentationHandlers)
+			if(LocalPresentationHandler)
+				LocalPresentationHandler->HandleInteractionStateChanged(this, CachedLocalFocusInteractor, bNewCanFocus, bNewCanInteract, InteractContext);
 
 		if (!bNewCanInteract)
 		{
@@ -174,9 +174,9 @@ void UInteractableComponent::FocusGained(UInteractorComponent* Interactor)
 	
 	OnFocusGained.Broadcast(Interactor);
 
-	for (const auto& LocalVisualHandler : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleFocusGained(this, Interactor, bCachedCanInteract, DeniedContext);
+	for (const auto& LocalPresentationHandler : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleFocusGained(this, Interactor, bCachedCanInteract, DeniedContext);
 }
 
 void UInteractableComponent::FocusLost(UInteractorComponent* Interactor)
@@ -195,9 +195,9 @@ void UInteractableComponent::FocusLost(UInteractorComponent* Interactor)
 	
 	OnFocusLost.Broadcast(Interactor);
 	
-	for (const auto& LocalVisualHandler : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleFocusLost(this, Interactor);
+	for (const auto& LocalPresentationHandler : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleFocusLost(this, Interactor);
 }
 
 void UInteractableComponent::InteractBegin(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -206,9 +206,9 @@ void UInteractableComponent::InteractBegin(UInteractorComponent* Interactor, con
 		("UInteractableComponent::InteractBegin called on %s via %s"),
 		*GetOwner()->GetName(), *Interactor->GetOwner()->GetName());
 	
-	for (const auto& LocalVisualHandler : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleInteractionStart(this, Interactor, ProgressPercent);
+	for (const auto& LocalPresentationHandler : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleInteractionStart(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::InteractCancel(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -217,9 +217,9 @@ void UInteractableComponent::InteractCancel(UInteractorComponent* Interactor, co
 		("UInteractableComponent::InteractCancel called on %s via %s"),
 		*GetOwner()->GetName(), *Interactor->GetOwner()->GetName());
 	
-	for (const auto& LocalVisualHandler  : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleInteractionCancelled(this, Interactor, ProgressPercent);
+	for (const auto& LocalPresentationHandler  : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleInteractionCancelled(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::InteractFinish(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -228,9 +228,9 @@ void UInteractableComponent::InteractFinish(UInteractorComponent* Interactor, co
 		("UInteractableComponent::InteractFinish called on %s via %s"),
 		*GetOwner()->GetName(), *Interactor->GetOwner()->GetName());
 	
-	for (const auto& LocalVisualHandler : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleInteractionFinished(this, Interactor, ProgressPercent);
+	for (const auto& LocalPresentationHandler : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleInteractionFinished(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::UpdateProgress(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -239,9 +239,9 @@ void UInteractableComponent::UpdateProgress(UInteractorComponent* Interactor, co
 		("UInteractableComponent::UpdateProgress called on %s via %s"),
 		*GetOwner()->GetName(), *Interactor->GetOwner()->GetName());
 	
-	for (const auto& LocalVisualHandler : LocalVisualHandlers)
-		if (LocalVisualHandler)
-			LocalVisualHandler->HandleProgressUpdate(this, Interactor, ProgressPercent);
+	for (const auto& LocalPresentationHandler : LocalPresentationHandlers)
+		if (LocalPresentationHandler)
+			LocalPresentationHandler->HandleProgressUpdate(this, Interactor, ProgressPercent);
 }
 
 // ============================================================
@@ -339,9 +339,9 @@ bool UInteractableComponent::EvaluateInteractionGates(UInteractorComponent* Inte
 	if (!bAllowed)
 	{
 		if (bNotifyDisplayHandlers)
-			for (auto& LocalVisualHandler : LocalVisualHandlers)
-				if (LocalVisualHandler)
-					LocalVisualHandler->HandleInteractionDenied(this, Interactor, OutContext);
+			for (auto& LocalPresentationHandler : LocalPresentationHandlers)
+				if (LocalPresentationHandler)
+					LocalPresentationHandler->HandleInteractionDenied(this, Interactor, OutContext);
 
 		OnInteractionDenied.Broadcast(Interactor, OutContext);
 	}
@@ -372,9 +372,9 @@ void UInteractableComponent::Multicast_OnInteractionBegun_Implementation(UIntera
 	if(IsLocallyInstigated(Interactor))
 		return;
 	
-	for (const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleInteractionStart(this, Interactor, ProgressPercent);
+	for (const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleInteractionStart(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::Multicast_OnInteractionFinished_Implementation(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -389,9 +389,9 @@ void UInteractableComponent::Multicast_OnInteractionFinished_Implementation(UInt
 	if(IsLocallyInstigated(Interactor))
 		return;
 	
-	for(const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleInteractionFinished(this, Interactor, ProgressPercent);
+	for(const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleInteractionFinished(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::Multicast_OnInteractionCancelled_Implementation(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -406,9 +406,9 @@ void UInteractableComponent::Multicast_OnInteractionCancelled_Implementation(UIn
 	if(IsLocallyInstigated(Interactor))
 		return;
 	
-	for(const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleInteractionCancelled(this, Interactor, ProgressPercent);
+	for(const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleInteractionCancelled(this, Interactor, ProgressPercent);
 }
 
 void UInteractableComponent::Multicast_FocusGained_Implementation(UInteractorComponent* Interactor)
@@ -423,9 +423,9 @@ void UInteractableComponent::Multicast_FocusGained_Implementation(UInteractorCom
 
 	FInteractionDeniedContext DeniedContext = FInteractionDeniedContext();
 	
-	for (const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleFocusGained(this, Interactor, IsInteractable(Interactor, DeniedContext), DeniedContext);
+	for (const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleFocusGained(this, Interactor, IsInteractable(Interactor, DeniedContext), DeniedContext);
 }
 
 void UInteractableComponent::Multicast_FocusLost_Implementation(UInteractorComponent* Interactor)
@@ -438,9 +438,9 @@ void UInteractableComponent::Multicast_FocusLost_Implementation(UInteractorCompo
 	if(IsLocallyInstigated(Interactor))
 		return;
 	
-	for (const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleFocusLost(this, Interactor);
+	for (const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleFocusLost(this, Interactor);
 }
 
 void UInteractableComponent::Multicast_UpdateProgress_Implementation(UInteractorComponent* Interactor, const float ProgressPercent)
@@ -455,9 +455,9 @@ void UInteractableComponent::Multicast_UpdateProgress_Implementation(UInteractor
 	if(IsLocallyInstigated(Interactor))
 		return;
 	
-	for (const auto& GlobalVisualHandler : GlobalVisualHandlers)
-		if(GlobalVisualHandler)
-			GlobalVisualHandler->HandleProgressUpdate(this, Interactor, ProgressPercent);
+	for (const auto& GlobalPresentationHandler : GlobalPresentationHandlers)
+		if(GlobalPresentationHandler)
+			GlobalPresentationHandler->HandleProgressUpdate(this, Interactor, ProgressPercent);
 }
 
 // ============================================================
@@ -478,81 +478,81 @@ bool UInteractableComponent::IsLocallyInstigated(const UInteractorComponent* Int
 // Setters
 // ============================================================
 
-void UInteractableComponent::SetLocalVisualHandlers(const TArray<TSubclassOf<UInteractionVisualHandler>>& NewVisualHandlers)
+void UInteractableComponent::SetLocalPresentationHandlers(const TArray<TSubclassOf<UInteractionPresentationHandler>>& NewPresentationHandlers)
 {
-	LocalVisualHandlers.Empty(NewVisualHandlers.Num());
+	LocalPresentationHandlers.Empty(NewPresentationHandlers.Num());
 
-	for (const TSubclassOf<UInteractionVisualHandler>& HandlerClass : NewVisualHandlers)
+	for (const TSubclassOf<UInteractionPresentationHandler>& HandlerClass : NewPresentationHandlers)
 	{
 		if (!HandlerClass)
 			continue;
-		LocalVisualHandlers.Add(NewObject<UInteractionVisualHandler>(this, HandlerClass));
+		LocalPresentationHandlers.Add(NewObject<UInteractionPresentationHandler>(this, HandlerClass));
 	}
 }
 
-UInteractionVisualHandler* UInteractableComponent::AddLocalVisualHandler(TSubclassOf<UInteractionVisualHandler> VisualHandlerToAdd)
+UInteractionPresentationHandler* UInteractableComponent::AddLocalPresentationHandler(TSubclassOf<UInteractionPresentationHandler> PresentationHandlerToAdd)
 {
-	if (!VisualHandlerToAdd)
+	if (!PresentationHandlerToAdd)
 		return nullptr;
 
-	UInteractionVisualHandler* NewHandler = NewObject<UInteractionVisualHandler>(this, VisualHandlerToAdd);
-	LocalVisualHandlers.Add(NewHandler);
+	UInteractionPresentationHandler* NewHandler = NewObject<UInteractionPresentationHandler>(this, PresentationHandlerToAdd);
+	LocalPresentationHandlers.Add(NewHandler);
 	return NewHandler;
 }
 
-bool UInteractableComponent::RemoveLocalVisualHandler(UInteractionVisualHandler* VisualHandlerToRemove)
+bool UInteractableComponent::RemoveLocalPresentationHandler(UInteractionPresentationHandler* PresentationHandlerToRemove)
 {
-	if (!VisualHandlerToRemove)
+	if (!PresentationHandlerToRemove)
 		return false;
 
-	return LocalVisualHandlers.Remove(VisualHandlerToRemove) > 0;
+	return LocalPresentationHandlers.Remove(PresentationHandlerToRemove) > 0;
 }
 
-bool UInteractableComponent::RemoveLocalVisualHandlerAt(const int Index)
+bool UInteractableComponent::RemoveLocalPresentationHandlerAt(const int Index)
 {
-	if (!LocalVisualHandlers.IsValidIndex(Index))
+	if (!LocalPresentationHandlers.IsValidIndex(Index))
 		return false;
 
-	LocalVisualHandlers.RemoveAt(Index);
+	LocalPresentationHandlers.RemoveAt(Index);
 	return true;
 }
 
-void UInteractableComponent::SetGlobalVisualHandlers(const TArray<TSubclassOf<UInteractionVisualHandler>>& NewVisualHandlers)
+void UInteractableComponent::SetGlobalPresentationHandlers(const TArray<TSubclassOf<UInteractionPresentationHandler>>& NewPresentationHandlers)
 {
-	LocalVisualHandlers.Empty(NewVisualHandlers.Num());
+	LocalPresentationHandlers.Empty(NewPresentationHandlers.Num());
 
-	for (const TSubclassOf<UInteractionVisualHandler>& HandlerClass : NewVisualHandlers)
+	for (const TSubclassOf<UInteractionPresentationHandler>& HandlerClass : NewPresentationHandlers)
 	{
 		if (!HandlerClass)
 			continue;
-		LocalVisualHandlers.Add(NewObject<UInteractionVisualHandler>(this, HandlerClass));
+		LocalPresentationHandlers.Add(NewObject<UInteractionPresentationHandler>(this, HandlerClass));
 	}
 }
 
-UInteractionVisualHandler* UInteractableComponent::AddGlobalVisualHandler(TSubclassOf<UInteractionVisualHandler> VisualHandlerToAdd)
+UInteractionPresentationHandler* UInteractableComponent::AddGlobalPresentationHandler(TSubclassOf<UInteractionPresentationHandler> PresentationHandlerToAdd)
 {
-	if (!VisualHandlerToAdd)
+	if (!PresentationHandlerToAdd)
 		return nullptr;
 
-	UInteractionVisualHandler* NewHandler = NewObject<UInteractionVisualHandler>(this, VisualHandlerToAdd);
-	LocalVisualHandlers.Add(NewHandler);
+	UInteractionPresentationHandler* NewHandler = NewObject<UInteractionPresentationHandler>(this, PresentationHandlerToAdd);
+	LocalPresentationHandlers.Add(NewHandler);
 	return NewHandler;
 }
 
-bool UInteractableComponent::RemoveGlobalVisualHandler(UInteractionVisualHandler* VisualHandlerToRemove)
+bool UInteractableComponent::RemoveGlobalPresentationHandler(UInteractionPresentationHandler* PresentationHandlerToRemove)
 {
-	if (!VisualHandlerToRemove)
+	if (!PresentationHandlerToRemove)
 		return false;
 
-	return LocalVisualHandlers.Remove(VisualHandlerToRemove) > 0;
+	return LocalPresentationHandlers.Remove(PresentationHandlerToRemove) > 0;
 }
 
-bool UInteractableComponent::RemoveGlobalVisualHandlerAt(const int Index)
+bool UInteractableComponent::RemoveGlobalPresentationHandlerAt(const int Index)
 {
-	if (!LocalVisualHandlers.IsValidIndex(Index))
+	if (!LocalPresentationHandlers.IsValidIndex(Index))
 		return false;
 
-	LocalVisualHandlers.RemoveAt(Index);
+	LocalPresentationHandlers.RemoveAt(Index);
 	return true;
 }
 

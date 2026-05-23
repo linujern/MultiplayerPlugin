@@ -3,7 +3,7 @@
 #include "Engine/DeveloperSettings.h"
 #include "InteractionSettings.generated.h"
 
-class UInteractionVisualHandler;
+class UInteractionPresentationHandler;
 class UInteractionRegulationHandler;
 class UInteractionRuleset;
 class UInteractionTracer;
@@ -22,14 +22,13 @@ public:
 	// The default Tracer class to instantiate. Always a UInteractionTracer subclass.
 	UPROPERTY(Config, EditAnywhere, Category="Interaction")
 	TSoftClassPtr<UInteractionTracer> DefaultTracerClass;
-
-	// TODO: make default VisualHandlers into arrays to support several selections at once.
-	// The default Local VisualHandler class to instantiate. Controls visuals seen by the local player on focus and interaction events.
+	
+	// The default Local PresentationHandler class to instantiate. Controls presentations seen by the local player on focus and interaction events.
 	UPROPERTY(Config, EditAnywhere, Category="Interaction")
-	TSoftClassPtr<UInteractionVisualHandler> DefaultLocalVisualHandlerClass;
-	// The default Global FocusHandler class to instantiate. Controls visuals seen by all non-local players see on local player focus and interaction events.
+	TSoftClassPtr<UInteractionPresentationHandler> DefaultLocalPresentationHandlerClass;
+	// The default Global FocusHandler class to instantiate. Controls presentations seen by all non-local players see on local player focus and interaction events.
 	UPROPERTY(Config, EditAnywhere, Category="Interaction")
-	TSoftClassPtr<UInteractionVisualHandler> DefaultGlobalVisualHandlerClass;
+	TSoftClassPtr<UInteractionPresentationHandler> DefaultGlobalPresentationHandlerClass;
 	// The default RegulationHandler class to instantiate. Controls whether interactions and focus can occur.
 	// Always a UInteractionRegulationHandler subclass.
 	UPROPERTY(Config, EditAnywhere, Category="Interaction")
@@ -40,9 +39,9 @@ public:
 	UFUNCTION()
 	TSubclassOf<UInteractionTracer> GetDefaultTracerClass() const;
 	UFUNCTION()
-	TSubclassOf<UInteractionVisualHandler> GetDefaultLocalVisualHandlerClass() const;
+	TSubclassOf<UInteractionPresentationHandler> GetDefaultLocalPresentationHandlerClass() const;
 	UFUNCTION()
-	TSubclassOf<UInteractionVisualHandler> GetDefaultGlobalVisualHandlerClass() const;
+	TSubclassOf<UInteractionPresentationHandler> GetDefaultGlobalPresentationHandlerClass() const;
 	UFUNCTION()
 	TSubclassOf<UInteractionRegulationHandler> GetDefaultRegulationHandlerClass() const;
 };

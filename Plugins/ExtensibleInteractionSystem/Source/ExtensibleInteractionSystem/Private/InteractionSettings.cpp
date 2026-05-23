@@ -1,7 +1,7 @@
 #include "InteractionSettings.h"
 #include "InteractionRuleset.h"
 #include "InteractionTracer.h"
-#include "InteractionVisualHandler.h"
+#include "InteractionPresentationHandler.h"
 #include "InteractionRegulationHandler.h"
 
 UInteractionSettings::UInteractionSettings() {}
@@ -16,14 +16,14 @@ TSubclassOf<UInteractionTracer> UInteractionSettings::GetDefaultTracerClass() co
 	return DefaultTracerClass.LoadSynchronous();
 }
 
-TSubclassOf<UInteractionVisualHandler> UInteractionSettings::GetDefaultLocalVisualHandlerClass() const
+TSubclassOf<UInteractionPresentationHandler> UInteractionSettings::GetDefaultLocalPresentationHandlerClass() const
 {
-	return DefaultLocalVisualHandlerClass.LoadSynchronous();
+	return DefaultLocalPresentationHandlerClass.LoadSynchronous();
 }
 
-TSubclassOf<UInteractionVisualHandler> UInteractionSettings::GetDefaultGlobalVisualHandlerClass() const
+TSubclassOf<UInteractionPresentationHandler> UInteractionSettings::GetDefaultGlobalPresentationHandlerClass() const
 {
-	return DefaultGlobalVisualHandlerClass.LoadSynchronous();
+	return DefaultGlobalPresentationHandlerClass.LoadSynchronous();
 }
 
 TSubclassOf<UInteractionRegulationHandler> UInteractionSettings::GetDefaultRegulationHandlerClass() const

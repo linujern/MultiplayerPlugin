@@ -1,25 +1,25 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
-#include "InteractionVisualHandler.generated.h"
+#include "InteractionPresentationHandler.generated.h"
 
 struct FInteractionDeniedContext;
 class UInteractableComponent;
 class UInteractorComponent;
 
 /*
- * UInteractionVisualHandler
+ * UInteractionPresentationHandler
  *
  * One or more of these Handler objects can be instantiated on a UInteractableComponent,
- * set up to handle player-facing visual updates.
+ * set up to handle player-facing visual, auditory, or other non-game-logic updates.
  * Receives callbacks from the owning UInteractableComponent, exposing BlueprintNativeEvents to be overwritten with bespoke logic in C++ or Blueprints.
  * 
- * It should never be used in gameplay logic, which must run via the Interactable's own events
- * (OnBeginInteraction, OnFinishInteraction, OnCancelInteraction) for proper replication.
+ * This should never be used in gameplay logic, which must run via the Interactable's own events
+ * (OnBeginInteraction, OnFinishInteraction, etc.) for proper replication.
  */
 
 UCLASS(Abstract, Blueprintable, EditInlineNew, ClassGroup=(Interaction))
-class EXTENSIBLEINTERACTIONSYSTEM_API UInteractionVisualHandler : public UObject
+class EXTENSIBLEINTERACTIONSYSTEM_API UInteractionPresentationHandler : public UObject
 {
 	GENERATED_BODY()
 

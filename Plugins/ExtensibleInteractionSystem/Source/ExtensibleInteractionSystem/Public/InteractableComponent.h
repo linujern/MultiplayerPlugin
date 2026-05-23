@@ -5,7 +5,7 @@
 #include "InteractableComponent.generated.h"
 
 struct FInteractionDeniedContext;
-class UInteractionVisualHandler;
+class UInteractionPresentationHandler;
 class UInteractorComponent;
 class UInteractionRuleset;
 class UInteractionRegulationHandler;
@@ -46,14 +46,14 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam	(FOnFocusLost,			UInteractorComponen
  * UInteractableComponent
  *
  * Add to any actor that should be interactable. Manages interaction state replication,
- * broadcasts delegates for gameplay logic, and dispatches visual events to VisualHandlers.
+ * broadcasts delegates for gameplay logic, and dispatches presentation events to PresentationHandlers.
  *
  * Interaction is initiated and terminated by UInteractorComponent via server-side entry points.
  * Focus events are local-only and never replicated.
  *
  * Interactions can be cleanly gated using an instanced RegulationHandler class or disabled using a runtime flag.
  *
- * Visual behaviour is configured via VisualHandler pointer arrays:
+ * Presentation behaviour is configured via PresentationHandler pointer arrays:
  *   - Local handlers run only on the focusing/interacting client's side.
  *   - Global handlers run on all clients via NetMulticast.
  */
@@ -80,37 +80,37 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	void SetInstancedRuleset(UInteractionRuleset* NewRuleset) { InstanceRuleset = NewRuleset; }
 
-	// Sets the LocalVisualHandlers array used by this interactable.
-	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "NewVisualHandlers"))
-	void SetLocalVisualHandlers(const TArray<TSubclassOf<UInteractionVisualHandler>>& NewVisualHandlers);
-	// Adds a VisualHandler to the LocalVisualHandlers array used by this interactable.
-	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "VisualhandlerToAdd"))
-	UInteractionVisualHandler* AddLocalVisualHandler(TSubclassOf<UInteractionVisualHandler> VisualHandlerToAdd);
-	// Removes a VisualHandler by Reference from the LocalVisualHandlers array used by this interactable. Passes true if remove succeeds.
+	// Sets the LocalPresentationHandlers array used by this interactable.
+	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "NewPresentationHandlers"))
+	void SetLocalPresentationHandlers(const TArray<TSubclassOf<UInteractionPresentationHandler>>& NewPresentationHandlers);
+	// Adds a PresentationHandler to the LocalPresentationHandlers array used by this interactable.
+	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "PresentationhandlerToAdd"))
+	UInteractionPresentationHandler* AddLocalPresentationHandler(TSubclassOf<UInteractionPresentationHandler> PresentationHandlerToAdd);
+	// Removes a PresentationHandler by Reference from the LocalPresentationHandlers array used by this interactable. Passes true if remove succeeds.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool RemoveLocalVisualHandler(UInteractionVisualHandler* VisualHandlerToRemove);
-	// Removes a VisualHandler by Index from the LocalVisualHandlers array used by this interactable. Passes true if remove succeeds.
+	bool RemoveLocalPresentationHandler(UInteractionPresentationHandler* PresentationHandlerToRemove);
+	// Removes a PresentationHandler by Index from the LocalPresentationHandlers array used by this interactable. Passes true if remove succeeds.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool RemoveLocalVisualHandlerAt(const int Index);
-	// Removes all LocalVisualHandlers used by this interactable.
+	bool RemoveLocalPresentationHandlerAt(const int Index);
+	// Removes all LocalPresentationHandlers used by this interactable.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	void ClearAllLocalVisualHandlers() { LocalVisualHandlers.Empty(); }
+	void ClearAllLocalPresentationHandlers() { LocalPresentationHandlers.Empty(); }
 	
-	// Sets the GlobalVisualHandlers array used by this interactable.
-	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "NewVisualHandlers"))
-	void SetGlobalVisualHandlers(const TArray<TSubclassOf<UInteractionVisualHandler>>& NewVisualHandlers);
-	// Adds a VisualHandler to the GlobalVisualHandlers array used by this interactable.
-	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "VisualHandlerToAdd"))
-	UInteractionVisualHandler* AddGlobalVisualHandler(TSubclassOf<UInteractionVisualHandler> VisualHandlerToAdd);
-	// Removes a VisualHandler from the GlobalVisualHandlers array used by this interactable. Passes true if remove succeeds.
+	// Sets the GlobalPresentationHandlers array used by this interactable.
+	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "NewPresentationHandlers"))
+	void SetGlobalPresentationHandlers(const TArray<TSubclassOf<UInteractionPresentationHandler>>& NewPresentationHandlers);
+	// Adds a PresentationHandler to the GlobalPresentationHandlers array used by this interactable.
+	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "PresentationHandlerToAdd"))
+	UInteractionPresentationHandler* AddGlobalPresentationHandler(TSubclassOf<UInteractionPresentationHandler> PresentationHandlerToAdd);
+	// Removes a PresentationHandler from the GlobalPresentationHandlers array used by this interactable. Passes true if remove succeeds.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool RemoveGlobalVisualHandler(UInteractionVisualHandler* VisualHandlerToRemove);
-	// Removes a VisualHandler by Index from the GlobalVisualHandlers array used by this interactable. Passes true if remove succeeds.
+	bool RemoveGlobalPresentationHandler(UInteractionPresentationHandler* PresentationHandlerToRemove);
+	// Removes a PresentationHandler by Index from the GlobalPresentationHandlers array used by this interactable. Passes true if remove succeeds.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	bool RemoveGlobalVisualHandlerAt(const int Index);
-	// Removes all GlobalVisualHandlers used by this interactable.
+	bool RemoveGlobalPresentationHandlerAt(const int Index);
+	// Removes all GlobalPresentationHandlers used by this interactable.
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
-	void ClearAllGlobalVisualHandlers() { GlobalVisualHandlers.Empty(); }
+	void ClearAllGlobalPresentationHandlers() { GlobalPresentationHandlers.Empty(); }
 
 	// Sets the RegulationHandler used by this interactable.
 	UFUNCTION(BlueprintCallable, Category = "Interaction", meta = (DeterminesOutputType = "NewRegulationHandler"))
@@ -231,24 +231,24 @@ protected:
 	bool bDisableFocus = false;
 
 	// ============================================================
-	// Visual Handlers
+	// Presentation Handlers
 	//
-	// VisualHandlers Receive callbacks related to focus and interaction progress.
+	// PresentationHandlers Receive callbacks related to focus and interaction progress.
 	// Local handlers fire only on the local interactor.
 	// Global handlers fire on all clients via NetMulticast.
 	//
 	// If no classes are set, the project default from UInteractionSettings is used.
 	// ============================================================
 
-	// The classes which dictate standardized visual-only behaviour related to the focus/interaction state of this component, as seen by the local player.
+	// The classes which dictate standardized presentation-only behaviour related to the focus/interaction state of this component, as seen by the local player.
 	// (such as highlighting a focused object or showing a widget).
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction", Instanced)
-	TArray<TObjectPtr<UInteractionVisualHandler>> LocalVisualHandlers;
+	TArray<TObjectPtr<UInteractionPresentationHandler>> LocalPresentationHandlers;
 
-	// The classes which dictate standardized visual-only behaviour related to the focus/interaction state of this component, as seen by *ALL* players.
+	// The classes which dictate standardized presentation-only behaviour related to the focus/interaction state of this component, as seen by *ALL* players.
 	// (such as a world-space widget appearing above the object when focused or when interacted with).
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Interaction", Instanced)
-	TArray<TObjectPtr<UInteractionVisualHandler>> GlobalVisualHandlers;
+	TArray<TObjectPtr<UInteractionPresentationHandler>> GlobalPresentationHandlers;
 
 	// ============================================================
 	// RegulationHandler
