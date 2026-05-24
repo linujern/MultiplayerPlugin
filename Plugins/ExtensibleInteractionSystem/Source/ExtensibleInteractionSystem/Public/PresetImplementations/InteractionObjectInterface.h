@@ -2,17 +2,17 @@
 #include "CoreMinimal.h"
 #include "InteractorComponent.h"
 #include "UObject/Interface.h"
-#include "InteractionWidgetInterface.generated.h"
+#include "InteractionObjectInterface.generated.h"
 
 struct FInteractionDeniedContext;
 
 UINTERFACE()
-class EXTENSIBLEINTERACTIONSYSTEM_API UInteractionWidgetInterface : public UInterface
+class EXTENSIBLEINTERACTIONSYSTEM_API UInteractionObjectInterface : public UInterface
 {
     GENERATED_BODY()
 };
 
-class IInteractionWidgetInterface
+class IInteractionObjectInterface
 {
     GENERATED_BODY()
     
