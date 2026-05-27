@@ -52,7 +52,7 @@ bool UCooldownRegulationHandler::CanInteract_Local_Implementation(const UInterac
 	{
 		DeniedContext = FInteractionDeniedContext(
 			TAG_Interaction_Denied_Cooldown_PerPlayer,
-			NSLOCTEXT("ExtensibleInteractionSystem", "LockedFor", "Not available yet"),
+			NSLOCTEXT("ExtensibleInteractionSystem", "LocalCooldown", "Not available yet"),
 			this);
 		return false;
 	}
