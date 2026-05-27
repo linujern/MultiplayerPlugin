@@ -74,6 +74,7 @@ void UInteractorComponent::StartInteracting()
 	if (!bAllowed)
 	{
 		UE_LOG(LogInteract, Verbose, TEXT("StartInteracting: %s was denied interaction with %s, reason: %s"), *GetOwner()->GetName(), *PendingInteractable->GetName(), *DeniedContext.Reason.ToString());
+		Client_InteractionRejected();
 		return;
 	}
 
