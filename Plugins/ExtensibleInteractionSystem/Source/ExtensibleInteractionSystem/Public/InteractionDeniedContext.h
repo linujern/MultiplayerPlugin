@@ -15,12 +15,12 @@ struct EXTENSIBLEINTERACTIONSYSTEM_API FInteractionDeniedContext
 
 	// Localizable display message for UI. Set by the denying component.
 	// "You need a key", "On cooldown", "Door is sealed" etc.
-	// Left empty if the display handler derives text from the tag itself.
+	// Left empty if the presentation handler derives text from the tag itself.
 	UPROPERTY(BlueprintReadWrite, Category="Interaction")
 	FText DisplayMessage;
 
 	// The component that denied the interaction.
-	// Display handlers can cast this and query additional context if needed.
+	// Presentation handlers can cast this and query additional context if needed.
 	UPROPERTY(BlueprintReadWrite, Category="Interaction")
 	TObjectPtr<UActorComponent> DenyingComponent;
 
